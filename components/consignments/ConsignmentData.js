@@ -595,7 +595,9 @@ export default function ConsignmentData() {
     const srcRegionForCarry = branches.find(b => b.name === nav?.branch)?.region
     const isSelfCarry = moveType === 'INTERNAL' && isSelfCarryRegion(srcRegionForCarry)
 
-    const transporter_name = isSelfCarry
+    // A named branch employee prints the same way on the Delivery Challan as on
+    // the Issue Voucher ("Branch Employee - <name>").
+    const transporter_name = (isSelfCarry || (moveType !== 'INTERNAL' && transporterMode === 'branch_employee'))
       ? branchEmployeeTransporter(carrierName)
       : transporterMode === 'other'
         ? (transporterOther.trim() || 'OTHER')
@@ -641,7 +643,9 @@ export default function ConsignmentData() {
           dest_contact_phone: destContactPhone.trim() || null,
           transporter_name,
           transport_mode,
-          carrier_phone: isSelfCarry ? (carrierPhone.trim() || null) : null,
+          // Phone of whoever carries it: self-carry hub move, or a branch
+          // employee / other transporter on a direct-to-HO move.
+          carrier_phone: (isSelfCarry || (moveType !== 'INTERNAL' && transporterMode !== 'bvc')) ? (carrierPhone.trim() || null) : null,
         }),
       })
       const result = await res.json()
@@ -2605,20 +2609,54 @@ export default function ConsignmentData() {
                         {[['bvc', 'BVC Logistics'], ['branch_employee', 'Branch Employee'], ['other', 'Other']].map(([val, label]) => {
                           const on = transporterMode === val
                           return (
-                            <button key={val} type="button" onClick={() => setTransporterMode(val)}
+                            <button key={val} type="button" onClick={() => {
+                                if (val !== transporterMode) { setCarrierName(''); setCarrierPhone('') }
+                                setTransporterMode(val)
+                              }}
                               style={{ flex: 1, padding: '13px 8px', borderRadius: '10px', border: `1px solid ${on ? t.gold : t.border2}`, background: on ? `${t.gold}18` : t.card2, color: on ? t.gold : t.text2, fontSize: '12.5px', fontWeight: on ? 700 : 500, cursor: 'pointer', transition: 'all .12s', whiteSpace: 'nowrap' }}>
                               {label}
                             </button>
                           )
                         })}
                       </div>
-                      {transporterMode === 'other' && (
-                        <input
-                          value={transporterOther}
-                          onChange={e => setTransporterOther(e.target.value.slice(0, 50))}
-                          placeholder="Courier / transporter name"
-                          style={{ width: '100%', marginTop: '8px', background: t.card2, border: `1px solid ${t.border2}`, borderRadius: '10px', padding: '13px 15px', fontSize: '13px', color: t.text1, outline: 'none', boxSizing: 'border-box' }}
-                        />
+                      {/* Manual transporter details. Branch Employee: pick from
+                          the source branch's employees or type any name — prints
+                          "Branch Employee - <name>", same as the Issue Voucher.
+                          Other: courier / transporter name. Phone for both. */}
+                      {transporterMode !== 'bvc' && (
+                        <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                          {transporterMode === 'branch_employee' ? (
+                            <input
+                              value={carrierName}
+                              onChange={e => {
+                                const v = e.target.value.slice(0, 40)
+                                setCarrierName(v)
+                                const picked = carrierOptions.find(o => o.name.toLowerCase() === v.trim().toLowerCase())
+                                if (picked) setCarrierPhone(picked.phone || '')
+                              }}
+                              placeholder="Employee name"
+                              list="ba-carrier-suggestions"
+                              style={{ flex: 1.4, minWidth: 0, background: t.card2, border: `1px solid ${t.border2}`, borderRadius: '10px', padding: '13px 15px', fontSize: '13px', color: t.text1, outline: 'none', boxSizing: 'border-box' }}
+                            />
+                          ) : (
+                            <input
+                              value={transporterOther}
+                              onChange={e => setTransporterOther(e.target.value.slice(0, 50))}
+                              placeholder="Courier / transporter name"
+                              style={{ flex: 1.4, minWidth: 0, background: t.card2, border: `1px solid ${t.border2}`, borderRadius: '10px', padding: '13px 15px', fontSize: '13px', color: t.text1, outline: 'none', boxSizing: 'border-box' }}
+                            />
+                          )}
+                          <input
+                            value={carrierPhone}
+                            onChange={e => setCarrierPhone(e.target.value.replace(/[^\d+ ]/g, '').slice(0, 18))}
+                            placeholder="Phone"
+                            inputMode="tel"
+                            style={{ flex: 1, minWidth: 0, background: t.card2, border: `1px solid ${t.border2}`, borderRadius: '10px', padding: '13px 15px', fontSize: '13px', color: t.text1, outline: 'none', boxSizing: 'border-box', fontFamily: 'monospace' }}
+                          />
+                          <datalist id="ba-carrier-suggestions">
+                            {carrierOptions.map(o => <option key={o.key} value={o.name}>{o.note}</option>)}
+                          </datalist>
+                        </div>
                       )}
                     </div>
                   )}
