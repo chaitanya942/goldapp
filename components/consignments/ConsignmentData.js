@@ -95,33 +95,6 @@ function AgeBadge({ days, t }) {
   return <span style={{ fontSize: '10px', color, background: `${color}18`, borderRadius: '5px', padding: '2px 7px', fontWeight: 700, letterSpacing: '.02em' }}>{days}d</span>
 }
 
-// Employee-directory quick-fill for a contact Name/Phone pair. Deliberately
-// NOT a hard replacement for the free-text inputs — a real fraction of
-// branches have no synced employee records at all (see carrierName's own
-// comment), so a strict dropdown would block consignment creation there.
-// This just pre-fills the two text fields on pick; they stay directly
-// editable either way. Resets to the placeholder after each pick since the
-// text inputs, not this select, are the actual source of truth.
-function EmployeeQuickFill({ t, employees, onPick }) {
-  if (!employees.length) return null
-  return (
-    <select
-      defaultValue=""
-      onChange={e => {
-        const emp = employees.find(x => x.id === e.target.value)
-        if (emp) onPick(emp)
-        e.target.value = ''
-      }}
-      style={{ width: '100%', marginBottom: '6px', background: t.card2, border: `1px solid ${t.border2}`, borderRadius: '10px', padding: '10px 12px', fontSize: '11.5px', color: t.text3, outline: 'none', boxSizing: 'border-box' }}
-    >
-      <option value="">Quick-fill from employee directory…</option>
-      {employees.map(e => (
-        <option key={e.id} value={e.id}>{e.name}{e.designation ? ` — ${e.designation}` : ''}</option>
-      ))}
-    </select>
-  )
-}
-
 // Active = in-flight rows + accounts-rejected rows (so ops can see the
 // pushback + reason). Hide:
 //   - seed templates
@@ -2547,15 +2520,26 @@ export default function ConsignmentData() {
                       <div style={{ fontSize: '9px', color: t.text4, letterSpacing: '.12em', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 700 }}>
                         Destination Contact <span style={{ textTransform: 'none', fontWeight: 400, color: t.text4 }}>(for our records — not printed)</span>
                       </div>
-                      <EmployeeQuickFill t={t} employees={destContactEmps}
-                        onPick={emp => { setDestContactName(emp.name); setDestContactPhone(emp.contact_phone || emp.mobile_phone || '') }} />
                       <div style={{ display: 'flex', gap: '8px' }}>
+                        {/* Pick from the directory OR type any name; a picked
+                            employee fills their phone (still editable). */}
                         <input
                           value={destContactName}
-                          onChange={e => setDestContactName(e.target.value)}
+                          onChange={e => {
+                            const v = e.target.value
+                            setDestContactName(v)
+                            const emp = destContactEmps.find(x => x.name.trim().toLowerCase() === v.trim().toLowerCase())
+                            if (emp) setDestContactPhone(emp.contact_phone || emp.mobile_phone || '')
+                          }}
                           placeholder="Name"
+                          list="ba-dest-contact-suggestions"
                           style={{ flex: 1.4, minWidth: 0, background: t.card2, border: `1px solid ${t.border2}`, borderRadius: '10px', padding: '13px 15px', fontSize: '13px', color: t.text1, outline: 'none', boxSizing: 'border-box' }}
                         />
+                        <datalist id="ba-dest-contact-suggestions">
+                          {destContactEmps.map(e => (
+                            <option key={e.id} value={e.name}>{[e.designation, e.crm_branch_name, e.contact_phone || e.mobile_phone].filter(Boolean).join(' · ')}</option>
+                          ))}
+                        </datalist>
                         <input
                           value={destContactPhone}
                           onChange={e => setDestContactPhone(e.target.value.replace(/[^\d+ ]/g, '').slice(0, 18))}
