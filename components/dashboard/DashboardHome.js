@@ -831,7 +831,7 @@ function useMobile() {
 }
 
 export default function DashboardHome() {
-  const { theme, userProfile, canSee, setActiveNav, openMobileMenuWithModule } = useApp()
+  const { theme, user, userProfile, canSee, setActiveNav, openMobileMenuWithModule } = useApp()
   const regionAccess = useRegionAccess()
   const t = THEMES[theme]
   const isMobile = useMobile()
@@ -1795,7 +1795,8 @@ export default function DashboardHome() {
 
       {/* ── Walk-in Analysis: Jarvis footfall → OTP (TS/DW) → CRM punch-ins, merged ── */}
       <WalkinAnalysisSection t={t} isMobile={isMobile} filterType={filterType} filterValue={filterValue} />{/* WALKIN_ANALYSIS_MARKER */}
-      {canSeeWalkinOutcomes(userProfile?.email) && <WalkinOutcomes t={t} isMobile={isMobile} />}
+      {/* Session email as fallback: if the profile row is slow/blocked, userProfile is only the cached { role }. */}
+      {canSeeWalkinOutcomes(userProfile?.email || user?.email) && <WalkinOutcomes t={t} isMobile={isMobile} />}
 
       {/* ── MOBILE MODULE GRID — clean grouped-by-module view (role-aware) ── */}
       {isMobile && (() => {

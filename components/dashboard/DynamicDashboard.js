@@ -1111,7 +1111,7 @@ function CollapsibleSection({ icon, label, color, t, expanded, onToggle, childre
 
 // ══ MAIN COMPONENT ════════════════════════════════════════════════════════════
 export default function DynamicDashboard() {
-  const { theme, userProfile, canSee, setActiveNav } = useApp()
+  const { theme, user, userProfile, canSee, setActiveNav } = useApp()
   const t = THEMES[theme]
   const isMobile = useMobile()
   const [heroVis, setHeroVis] = useState(false)
@@ -1204,7 +1204,7 @@ export default function DynamicDashboard() {
       {/* ── Walk-in Analysis: Jarvis footfall → OTP (TS/DW) → CRM punch-ins, merged ── */}
       {(canSee('tab.purchase-data.live') || canSeeJarvis(userProfile?.role, userProfile?.email)) &&
         <WalkinAnalysisSection t={t} isMobile={isMobile} filterType={dashFilters.filterType} filterValue={dashFilters.filterValue} />}
-      {canSeeWalkinOutcomes(userProfile?.email) && <WalkinOutcomes t={t} isMobile={isMobile} />}
+      {canSeeWalkinOutcomes(userProfile?.email || user?.email) && <WalkinOutcomes t={t} isMobile={isMobile} />}
 
       {/* ── Telesales ── */}
       {hasTelesales && (
