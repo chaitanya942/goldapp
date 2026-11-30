@@ -12,7 +12,10 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { authedFetch } from '../../lib/authedFetch'
 import { istNow, istStr, istLastWeekRange } from '../../lib/dateIst'
+import { useApp } from '../../lib/context'
+import { canSeeWalkinOutcomes } from '../../lib/walkinOutcomesAccess'
 import WalkinSankey from './WalkinSankey'
+import WalkinOutcomes from './WalkinOutcomes'
 
 const DATA_START = '2026-10-01'
 const PERIODS = [
@@ -54,6 +57,8 @@ const pct = (a, b) => (b > 0 ? a / b : null)
 const sumCells = (list) => { const o = Object.fromEntries(KEYS.map(k => [k, 0])); for (const x of list) for (const k of KEYS) o[k] += x[k] || 0; return o }
 
 export default function WalkinAnalysisSection({ t, isMobile, filterType = null, filterValue = null }) {
+  const { userProfile, user } = useApp()
+  const showOutcomes = canSeeWalkinOutcomes(userProfile?.email || user?.email)
   const [open, setOpen] = useState(true)
   const [period, setPeriod] = useState('yesterday')
   const [custom, setCustom] = useState(() => { const w = lastWorkingDay(); return { from: w, to: w } })
@@ -235,6 +240,8 @@ export default function WalkinAnalysisSection({ t, isMobile, filterType = null, 
               )}
             </div>
           )}
+
+          {showOutcomes && from && <WalkinOutcomes t={t} isMobile={isMobile} from={from} to={to} />}
         </div>
       )}
     </div>
