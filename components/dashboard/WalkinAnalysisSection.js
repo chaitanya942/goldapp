@@ -12,13 +12,10 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { authedFetch } from '../../lib/authedFetch'
 import { istNow, istStr, istLastWeekRange } from '../../lib/dateIst'
-import { useApp } from '../../lib/context'
-import { canSeeWalkinOutcomes } from '../../lib/walkinOutcomesAccess'
 import WalkinSankey from './WalkinSankey'
-import WalkinOutcomes from './WalkinOutcomes'
 
-const DATA_START = '2026-10-01'
-const PERIODS = [
+export const DATA_START = '2026-10-01'
+export const PERIODS = [
   { key: 'yesterday', label: 'Yesterday' }, { key: 'last7', label: 'Last 7 Days' },
   { key: 'week', label: 'This Week' }, { key: 'last_week', label: 'Last Week' },
   { key: 'mtd', label: 'MTD' }, { key: 'custom', label: 'Custom' },
@@ -27,13 +24,13 @@ const FILTER_LABEL = { region: 'Region', state: 'State', cluster: 'Cluster', bra
 const KEYS = ['jarvis_group', 'jarvis_unique', 'otp_TS', 'otp_DW', 'walk_TS', 'walk_DW', 'calls']
 
 // Last working day: yesterday, or Saturday when yesterday was a Sunday (branches closed).
-function lastWorkingDay(now = istNow()) {
+export function lastWorkingDay(now = istNow()) {
   const y = new Date(now - 86400000)
   return istStr(y.getUTCDay() === 0 ? new Date(now - 2 * 86400000) : y)
 }
 
 // Ranges never start before 1 Oct 2026 and never end after yesterday (Jarvis).
-function rangeFor(key, custom) {
+export function rangeFor(key, custom) {
   const now = istNow(), y = now.getUTCFullYear(), m = now.getUTCMonth()
   const pad = (n) => String(n).padStart(2, '0')
   const yday = istStr(new Date(now - 86400000))
@@ -57,8 +54,6 @@ const pct = (a, b) => (b > 0 ? a / b : null)
 const sumCells = (list) => { const o = Object.fromEntries(KEYS.map(k => [k, 0])); for (const x of list) for (const k of KEYS) o[k] += x[k] || 0; return o }
 
 export default function WalkinAnalysisSection({ t, isMobile, filterType = null, filterValue = null }) {
-  const { userProfile, user } = useApp()
-  const showOutcomes = canSeeWalkinOutcomes(userProfile?.email || user?.email)
   const [open, setOpen] = useState(true)
   const [period, setPeriod] = useState('yesterday')
   const [custom, setCustom] = useState(() => { const w = lastWorkingDay(); return { from: w, to: w } })
@@ -240,8 +235,6 @@ export default function WalkinAnalysisSection({ t, isMobile, filterType = null, 
               )}
             </div>
           )}
-
-          {showOutcomes && from && <WalkinOutcomes t={t} isMobile={isMobile} from={from} to={to} />}
         </div>
       )}
     </div>

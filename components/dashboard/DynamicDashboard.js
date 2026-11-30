@@ -22,6 +22,8 @@ import LiveFeedFlashcards from './LiveFeedFlashcards'
 import MonthProjection from './MonthProjection'
 import BusinessCalendarInsight from './BusinessCalendarInsight'
 import WalkinAnalysisSection from './WalkinAnalysisSection'
+import WalkinOutcomes from './WalkinOutcomes'
+import { canSeeWalkinOutcomes } from '../../lib/walkinOutcomesAccess'
 
 // ── Date helpers ──────────────────────────────────────────────────────────────
 const MONTHS   = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -1202,6 +1204,7 @@ export default function DynamicDashboard() {
       {/* ── Walk-in Analysis: Jarvis footfall → OTP (TS/DW) → CRM punch-ins, merged ── */}
       {(canSee('tab.purchase-data.live') || canSeeJarvis(userProfile?.role, userProfile?.email)) &&
         <WalkinAnalysisSection t={t} isMobile={isMobile} filterType={dashFilters.filterType} filterValue={dashFilters.filterValue} />}
+      {canSeeWalkinOutcomes(userProfile?.email) && <WalkinOutcomes t={t} isMobile={isMobile} />}
 
       {/* ── Telesales ── */}
       {hasTelesales && (

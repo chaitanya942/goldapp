@@ -16,6 +16,8 @@ import MonthProjection from './MonthProjection'
 import TodaysBookingsWidget from './TodaysBookingsWidget'
 import BusinessCalendarInsight from './BusinessCalendarInsight'
 import WalkinAnalysisSection from './WalkinAnalysisSection'
+import WalkinOutcomes from './WalkinOutcomes'
+import { canSeeWalkinOutcomes } from '../../lib/walkinOutcomesAccess'
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const fmtDate = (iso) => { if (!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}-${MONTHS[+m-1]}-${y}` }
@@ -1793,6 +1795,7 @@ export default function DashboardHome() {
 
       {/* ── Walk-in Analysis: Jarvis footfall → OTP (TS/DW) → CRM punch-ins, merged ── */}
       <WalkinAnalysisSection t={t} isMobile={isMobile} filterType={filterType} filterValue={filterValue} />{/* WALKIN_ANALYSIS_MARKER */}
+      {canSeeWalkinOutcomes(userProfile?.email) && <WalkinOutcomes t={t} isMobile={isMobile} />}
 
       {/* ── MOBILE MODULE GRID — clean grouped-by-module view (role-aware) ── */}
       {isMobile && (() => {
