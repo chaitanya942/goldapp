@@ -112,7 +112,7 @@ export default function FinancePerformance() {
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: '1.4rem', fontWeight: 300, color: t.text1 }}>Finance Performance</div>
           <div style={{ fontSize: 11.5, color: t.text3, marginTop: 4, maxWidth: 760, lineHeight: 1.5 }}>
-            Final payment only — from the moment a bill lands in the final-payment bucket (penny drop done, or release paid for takeovers) until finance pays it. Finance employees only.
+            Final payment only — from the moment a bill lands in the final-payment bucket (the CRM&apos;s &ldquo;Final Payment Pending&rdquo; alert) until finance pays it, by RazorpayX or manual transfer. Manual transfers have no employee recorded in the CRM.
           </div>
         </div>
         <button onClick={downloadCsv} disabled={!d?.case_count}
@@ -145,7 +145,7 @@ export default function FinancePerformance() {
 
       {d && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, opacity: state.loading ? 0.55 : 1, transition: 'opacity .2s' }}>
-          <SummaryTable title={`Final payment · ${d.case_count.toLocaleString('en-IN')} bills`} list={d.by_type} keyLabel="Type" labelFn={k => TYPE_LABEL[k] || k} />
+          <SummaryTable title={`Final payment · ${d.case_count.toLocaleString('en-IN')} bills`} list={d.by_mode || []} keyLabel="Payout mode" />
           <SummaryTable title={`By employee · ${d.by_employee.length}`} list={d.by_employee} keyLabel="Employee" />
 
           <div style={{ ...card, overflow: 'hidden' }}>
@@ -155,13 +155,13 @@ export default function FinancePerformance() {
             <div style={{ overflowX: 'auto', maxHeight: 560, overflowY: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead><tr>
-                  {['Type', 'App ID', 'Txn type', 'Branch', 'Employee', 'Landed', 'Actioned', 'In queue', 'Bank confirm', 'UTR', 'Screenshot'].map((h, i) =>
+                  {['Mode', 'App ID', 'Txn type', 'Branch', 'Employee', 'Landed', 'Paid', 'In queue', 'Bank confirm', 'UTR', 'Screenshot'].map((h, i) =>
                     <th key={h} style={{ ...th, textAlign: i < 7 ? 'left' : 'right', position: 'sticky', top: 0, background: t.card }}>{h}</th>)}
                 </tr></thead>
                 <tbody>
                   {d.cases.map((c, i) => (
                     <tr key={`${c.code}-${c.req}-${i}`} title={c.basis}>
-                      <td style={{ ...td, textAlign: 'left', color: t.text1 }}>{TYPE_LABEL[c.req]}</td>
+                      <td style={{ ...td, textAlign: 'left', color: t.text1 }}>{c.mode}</td>
                       <td style={{ ...td, textAlign: 'left', fontFamily: 'monospace' }}>{c.code}</td>
                       <td style={{ ...td, textAlign: 'left' }}>{(c.txn_type || '').replace(/_/g, ' ')}</td>
                       <td style={{ ...td, textAlign: 'left' }}>{c.branch}</td>

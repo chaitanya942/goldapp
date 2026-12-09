@@ -23,10 +23,10 @@ const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '')
 const istToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10)
 
 const CSV_COLS = [
-  ['Request Type', r => REQUEST_TYPES[r.req] || r.req], ['App ID', r => r.code], ['Transaction Type', r => r.txn_type],
+  ['Payout Mode', r => r.mode], ['App ID', r => r.code], ['Transaction Type', r => r.txn_type],
   ['Branch', r => r.branch], ['Region', r => r.region], ['Employee', r => r.emp_name || 'Not recorded'],
   ['Employee Code', r => r.emp_code], ['Designation', r => r.designation], ['Landed In Queue (IST)', r => r.landed_ist],
-  ['Actioned (IST)', r => r.actioned_ist], ['Time In Queue (min)', r => r.wait_min],
+  ['Paid (IST)', r => r.actioned_ist], ['Time In Queue (min)', r => r.wait_min],
   ['Bank Confirmation (min)', r => r.bank_min], ['Status', r => r.status], ['UTR', r => r.utr],
   ['Payout Screenshots', r => r.screenshots], ['Timing Basis', r => r.basis],
 ]
