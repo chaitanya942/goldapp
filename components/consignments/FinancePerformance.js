@@ -1,8 +1,8 @@
 'use client'
 
 // Finance & Accounts → Finance Performance. How long each payment request
-// waits before a finance employee actions it — release payment approval,
-// final payment, overall release payment time — with employee / branch / region /
+// waits before a finance employee actions it — final payment only, timed from
+// entering the final-payment bucket to payout — with employee / branch / region /
 // transaction-type / request-type / time filters. Data: /api/finance-performance.
 
 import { useState, useEffect, useCallback } from 'react'
@@ -12,7 +12,7 @@ import { CONSIGNMENT_THEMES as THEMES } from '../../lib/consignmentTheme'
 import { istNow, istStr, istLastWeekRange } from '../../lib/dateIst'
 
 const START = '2026-06-15'
-const TYPES = [['RELEASE_PAYMENT', 'Release payment approval (finance)'], ['FINAL_PAYMENT', 'Final payment'], ['RELEASE_OVERALL', 'Release payment — overall']]
+const TYPES = [['FINAL_PAYMENT', 'Final payment']]
 const TYPE_LABEL = Object.fromEntries(TYPES)
 const PERIODS = [['yesterday', 'Yesterday'], ['week', 'This Week'], ['last_week', 'Last Week'], ['mtd', 'MTD'], ['prev', 'Prev Month'], ['all', 'Since 15 Jun'], ['custom', 'Custom']]
 const THRESHOLDS = [[0, 'Any time'], [10, '> 10 min'], [15, '> 15 min'], [20, '> 20 min']]
@@ -112,7 +112,7 @@ export default function FinancePerformance() {
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: '1.4rem', fontWeight: 300, color: t.text1 }}>Finance Performance</div>
           <div style={{ fontSize: 11.5, color: t.text3, marginTop: 4, maxWidth: 760, lineHeight: 1.5 }}>
-            Finance employees only. Release payment approval (agreement signed → release paid), final payment (penny drop done → payout) and overall release payment time (release requested → release paid).
+            Final payment only — from the moment a bill lands in the final-payment bucket (penny drop done, or release paid for takeovers) until finance pays it. Finance employees only.
           </div>
         </div>
         <button onClick={downloadCsv} disabled={!d?.case_count}
@@ -131,9 +131,6 @@ export default function FinancePerformance() {
         )) : <span style={{ fontSize: 11.5, color: t.text3, marginLeft: 6, whiteSpace: 'nowrap' }}>{from === to ? from : `${from} → ${to}`}</span>}
       </div>
       <div style={row}>
-        <button onClick={() => setTypes([])} style={pill(!types.length)}>All types</button>
-        {TYPES.map(([k, l]) => <button key={k} onClick={() => setTypes(ts => ts.includes(k) ? ts.filter(x => x !== k) : [...ts, k])} style={pill(types.includes(k))}>{l}</button>)}
-        <span style={{ width: 1, height: 18, background: t.border, margin: '0 6px', flexShrink: 0 }} />
         {THRESHOLDS.map(([v, l]) => <button key={v} onClick={() => setMin(v)} style={pill(min === v)}>{l}</button>)}
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -148,7 +145,7 @@ export default function FinancePerformance() {
 
       {d && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, opacity: state.loading ? 0.55 : 1, transition: 'opacity .2s' }}>
-          <SummaryTable title={`By type · ${d.case_count.toLocaleString('en-IN')} bills`} list={d.by_type} keyLabel="Type" labelFn={k => TYPE_LABEL[k] || k} />
+          <SummaryTable title={`Final payment · ${d.case_count.toLocaleString('en-IN')} bills`} list={d.by_type} keyLabel="Type" labelFn={k => TYPE_LABEL[k] || k} />
           <SummaryTable title={`By employee · ${d.by_employee.length}`} list={d.by_employee} keyLabel="Employee" />
 
           <div style={{ ...card, overflow: 'hidden' }}>

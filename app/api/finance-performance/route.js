@@ -1,6 +1,6 @@
 // GET /api/finance-performance — Finance performance (lib/financePerformance).
 //   ?from&to            IST dates (from ≥ 15 Jun 2026; to ≤ today)
-//   &types=A,B          RELEASE_PAYMENT | FINAL_PAYMENT | RELEASE_OVERALL
+//   &types=FINAL_PAYMENT  (final payment is the only type measured)
 //   &employee &branch &region &txn_type
 //   &min=10|15|20       only cases whose queue time is more than N minutes
 //   &format=csv         every filtered case as a plain CSV
