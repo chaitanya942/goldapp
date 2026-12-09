@@ -1,8 +1,8 @@
 'use client'
 
 // Finance & Accounts → Finance Performance. How long each payment request
-// waits before a finance employee actions it — penny drop, final payment,
-// release payment, manual payment — with employee / branch / region /
+// waits before a finance employee actions it — release payment approval,
+// final payment, overall release payment time — with employee / branch / region /
 // transaction-type / request-type / time filters. Data: /api/finance-performance.
 
 import { useState, useEffect, useCallback } from 'react'
@@ -12,7 +12,7 @@ import { CONSIGNMENT_THEMES as THEMES } from '../../lib/consignmentTheme'
 import { istNow, istStr, istLastWeekRange } from '../../lib/dateIst'
 
 const START = '2026-06-15'
-const TYPES = [['PENNY_DROP', 'Penny drop'], ['FINAL_PAYMENT', 'Final payment'], ['RELEASE_PAYMENT', 'Release payment'], ['MANUAL_PAYMENT', 'Manual payment']]
+const TYPES = [['RELEASE_PAYMENT', 'Release payment approval (finance)'], ['FINAL_PAYMENT', 'Final payment'], ['RELEASE_OVERALL', 'Release payment — overall']]
 const TYPE_LABEL = Object.fromEntries(TYPES)
 const PERIODS = [['yesterday', 'Yesterday'], ['week', 'This Week'], ['last_week', 'Last Week'], ['mtd', 'MTD'], ['prev', 'Prev Month'], ['all', 'Since 15 Jun'], ['custom', 'Custom']]
 const THRESHOLDS = [[0, 'Any time'], [10, '> 10 min'], [15, '> 15 min'], [20, '> 20 min']]
@@ -112,7 +112,7 @@ export default function FinancePerformance() {
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: '1.4rem', fontWeight: 300, color: t.text1 }}>Finance Performance</div>
           <div style={{ fontSize: 11.5, color: t.text3, marginTop: 4, maxWidth: 760, lineHeight: 1.5 }}>
-            Finance employees only. Time from when a payment request lands in the queue to when it&apos;s actioned — final payment (penny drop done → payout) and release (agreement signed → paid) measure the finance employee. Penny drop (Razorpay check: API request sent → approved) and manual payment are shown as processing time, not attributed to branch staff.
+            Finance employees only. Release payment approval (agreement signed → release paid), final payment (penny drop done → payout) and overall release payment time (release requested → release paid).
           </div>
         </div>
         <button onClick={downloadCsv} disabled={!d?.case_count}

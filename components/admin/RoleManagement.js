@@ -120,7 +120,7 @@ const PERM_TREE = [
       { key: 'page.audit-report',          label: 'Audit Report',       desc: 'Historical audit log + per-auditor and per-branch breakdown' },
       { key: 'page.billed-vs-paid',        label: 'Billed vs Paid',     desc: 'Accounts reconciliation: purchased value vs money paid from bank (RazorpayX) + verified-account check' },
       { key: 'page.fifty-lakh',            label: '50L+ Transactions',  desc: 'Customers over ₹50L cumulative this financial year, with their bills case-wise' },
-      { key: 'page.finance-performance',   label: 'Finance Performance', desc: 'Time finance takes to action penny drop / final / release / manual payment requests' },
+      { key: 'page.finance-performance',   label: 'Finance Performance', desc: 'Time finance takes on release payment approval, final payment and overall release payment' },
       { key: 'page.consignment-analytics', label: 'Movement Analytics', desc: 'Inter-branch movement charts' },
     ],
   },
